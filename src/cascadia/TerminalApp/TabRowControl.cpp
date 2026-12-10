@@ -25,6 +25,44 @@ namespace winrt::TerminalApp::implementation
         InitializeComponent();
     }
 
+    void TabRowControl::OnNewTabPointerEntered(const Windows::Foundation::IInspectable&, const WUX::Input::PointerRoutedEventArgs&)
+    {
+        _updateNewTabGlyph();
+
+        // The host intercepts Alt key-up before XAML sees it (GH#6421).
+        // Sample the modifier while hovering so the terminal can keep keyboard focus.
+        if (!_newTabHoverTimer)
+        {
+            _newTabHoverTimer.Interval(std::chrono::milliseconds{ 50 });
+            _newTabHoverTimer.Tick([weakThis = get_weak()](auto&&, auto&&) {
+                if (const auto self = weakThis.get())
+                {
+                    self->_updateNewTabGlyph();
+                }
+            });
+        }
+        _newTabHoverTimer.Start();
+    }
+
+    void TabRowControl::OnNewTabPointerExited(const Windows::Foundation::IInspectable&, const WUX::RoutedEventArgs&)
+    {
+        _newTabHoverTimer.Stop();
+        NewTabGlyph().Glyph(L"\uE710"); // Add
+    }
+
+    void TabRowControl::_updateNewTabGlyph()
+    {
+        const bool altOnly = ::GetAsyncKeyState(VK_MENU) < 0 &&
+                             ::GetAsyncKeyState(VK_SHIFT) >= 0 &&
+                             ::GetAsyncKeyState(VK_CONTROL) >= 0;
+        const auto glyph = altOnly ? L"\uF246" : L"\uE710"; // Split panes or Add
+        const auto icon = NewTabGlyph();
+        if (icon.Glyph() != glyph)
+        {
+            icon.Glyph(glyph);
+        }
+    }
+
     // Method Description:
     // - Bound in the Xaml editor to the [+] button.
     // Arguments:

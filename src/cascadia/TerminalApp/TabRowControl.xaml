@@ -95,7 +95,6 @@
                                  AutomationProperties.AccessibilityView="Control"
                                  BorderThickness="0"
                                  Click="OnNewTabButtonClick"
-                                 Content="&#xE710;"
                                  DragOver="OnNewTabButtonDragOver"
                                  Drop="OnNewTabButtonDrop"
                                  FontFamily="{ThemeResource SymbolThemeFontFamily}"
@@ -111,7 +110,6 @@
                             </TextBlock>
                         </ToolTip>
                     </ToolTipService.ToolTip>
-                    <!--  U+E710 is the fancy plus icon.  -->
                     <mux:SplitButton.Resources>
                         <!--  Override the SplitButton* resources to match the tab view's button's styles.  -->
                         <ResourceDictionary>
@@ -163,6 +161,19 @@
                             <x:Double x:Key="SplitButtonSecondaryButtonSize">31</x:Double>
                         </ResourceDictionary>
                     </mux:SplitButton.Resources>
+                    <mux:SplitButton.Content>
+                        <Grid Width="{StaticResource SplitButtonPrimaryButtonSize}"
+                              Height="{Binding Height, ElementName=NewTabButton}"
+                              Background="Transparent"
+                              PointerEntered="OnNewTabPointerEntered"
+                              PointerExited="OnNewTabPointerExited"
+                              Unloaded="OnNewTabPointerExited">
+                            <FontIcon x:Name="NewTabGlyph"
+                                      FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                      FontSize="12"
+                                      Glyph="&#xE710;" />
+                        </Grid>
+                    </mux:SplitButton.Content>
                 </mux:SplitButton>
             </Grid>
         </mux:TabView.TabStripFooter>
